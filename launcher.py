@@ -19,7 +19,7 @@ from pathlib import Path
 
 
 BASE = Path(__file__).resolve().parent
-PYTHON = BASE / "python" / "python.exe"
+BUNDLED_PYTHON = BASE / "python" / "python.exe"
 ADB = BASE / "platform-tools" / "adb.exe"
 APP = BASE / "qishui_gui.py"
 PROFILE = BASE / "device_profile.json"
@@ -72,6 +72,19 @@ def _configure_console() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+
+
+def _resolve_python() -> tuple[str, str]:
+    """解析运行解释器：优先便携 Python，缺失时回退当前/系统解释器。
+
+    返回 (解释器路径, 运行模式)，运行模式为 "便携" 或 "系统 Python"。
+    """
+    if BUNDLED_PYTHON.exists():
+        return str(BUNDLED_PYTHON), "便携"
+    fallback = sys.executable or shutil.which("python") or shutil.which("py")
+    if fallback:
+        return fallback, "系统 Python"
+    return str(BUNDLED_PYTHON), "系统 Python"
 
 
 def _pause(message: str = "") -> None:
@@ -127,8 +140,6 @@ def _ensure_profile() -> None:
 def _check_files() -> list[str]:
     missing = []
     for path in (
-        PYTHON,
-        ADB,
         APP,
         BASE / "qishui_auto.py",
         BASE / "ios_core.py",
@@ -280,9 +291,10 @@ def _check_imports() -> tuple[bool, str]:
         "import cv2, numpy, onnxruntime, rapidocr_onnxruntime, "
         "pymobiledevice3, cryptography; print('ok')"
     )
+    py, _mode = _resolve_python()
     print(" 正在加载 OCR 与 iPhone 组件，首次启动可能需要 1–2 分钟，请稍候…", flush=True)
     try:
-        result = _run([str(PYTHON), "-c", code], timeout=180.0)
+        result = _run([py, "-c", code], timeout=180.0)
     except subprocess.TimeoutExpired:
         return False, "组件加载超过 180 秒。请关闭杀毒软件拦截后重试，或重新解压完整便携包。"
     except Exception as exc:
@@ -293,9 +305,13 @@ def _check_imports() -> tuple[bool, str]:
     return False, detail[-1200:]
 
 
+def _adb_command() -> str:
+    return str(ADB) if ADB.exists() else (shutil.which("adb") or "adb")
+
+
 def _adb_devices() -> list[dict[str, str]]:
     try:
-        result = _run([str(ADB), "devices", "-l"], timeout=8.0)
+        result = _run([_adb_command(), "devices", "-l"], timeout=8.0)
     except Exception:
         return []
     rows = []
@@ -425,13 +441,16 @@ def _maybe_setup_apple_driver() -> None:
 
 
 def _print_report(imports_ok: bool, import_detail: str, missing: list[str]) -> None:
+    py, mode = _resolve_python()
+    adb_ok = ADB.exists() or bool(shutil.which("adb"))
     print("=" * 58)
-    print(" 汽水音乐自动化 · 便携版环境自检")
+    print(" 汽水音乐自动化 · 环境自检")
     print("=" * 58)
     print(f"  运行目录     {BASE}")
-    print(f"  Python       {sys.version.split()[0]}  ({PYTHON})")
+    print(f"  运行模式     {mode}")
+    print(f"  Python       {sys.version.split()[0]}  ({py})")
     print(f"  运行库       {'OK' if imports_ok else '缺失'}")
-    print(f"  adb          {'OK' if ADB.exists() else '缺失'}  ({ADB})")
+    print(f"  adb          {'OK' if adb_ok else '缺失'}  ({_adb_command()})")
     print(f"  iPhone 驱动  {_apple_service_status()}")
     devices = _adb_devices()
     if devices:
@@ -467,17 +486,21 @@ def main() -> int:
         _pause("按回车关闭窗口...")
         return 0
 
+    py, mode = _resolve_python()
     missing = _check_files()
     if missing:
         _print_report(False, "", missing)
-        _pause("便携包不完整，请重新解压整个压缩包后再运行。")
+        _pause("源码文件不完整，请重新从仓库下载完整源码后再运行。")
         return 1
 
     _ensure_profile()
     imports_ok, import_detail = _check_imports()
     _print_report(imports_ok, import_detail, [])
     if not imports_ok:
-        _pause("运行库缺失或损坏，请重新解压完整便携包。")
+        if mode == "系统 Python":
+            _pause("缺少运行依赖，请先在本目录执行：pip install -r requirements.txt")
+        else:
+            _pause("运行库缺失或损坏，请重新解压完整便携包。")
         return 1
 
     devices = _adb_devices()
@@ -504,13 +527,15 @@ def main() -> int:
     _maybe_setup_apple_driver()
 
     env = os.environ.copy()
-    env["PATH"] = os.pathsep.join(
-        [str(BASE), str(BASE / "python"), str(BASE / "platform-tools"), env.get("PATH", "")]
-    )
+    path_parts = [str(BASE)]
+    if BUNDLED_PYTHON.exists():
+        path_parts += [str(BASE / "python"), str(BASE / "platform-tools")]
+    path_parts.append(env.get("PATH", ""))
+    env["PATH"] = os.pathsep.join(path_parts)
     env.setdefault("PYTHONUTF8", "1")
     print("正在启动控制台，浏览器会自动打开...")
     try:
-        result = subprocess.run([str(PYTHON), str(APP)], cwd=str(BASE), env=env)
+        result = subprocess.run([py, str(APP)], cwd=str(BASE), env=env)
     except KeyboardInterrupt:
         return 0
     except Exception as exc:
