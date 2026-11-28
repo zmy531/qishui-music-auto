@@ -45,17 +45,19 @@
 
 ### 方式二：源码运行（适合开发者）
 
-需要 Python 3.10 – 3.12（3.14 可能缺少 onnxruntime 轮子），并自备 ADB（Android）与手机驱动。
+GitHub 仓库为**纯源码**，不内置便携运行库（`python/`、`platform-tools/`、`drivers/`）。需要自备 Python 3.10 – 3.12（3.14 可能缺少 onnxruntime 轮子）、ADB（Android）与手机驱动。
 
 ```bash
-# 安装依赖
+# 1. 安装依赖
 pip install -r requirements.txt
 
-# 启动控制台
+# 2. 启动控制台
 python launcher.py
 ```
 
-> 便携版已内置 Python 3.11、ADB / platform-tools、OpenCV、ONNX Runtime、RapidOCR 中文模型、pymobiledevice3、cryptography 等运行库；源码运行需自行准备这些环境。
+启动脚本会优先使用目录内的便携 Python；检测不到时自动回退到系统 Python（`python` / `py`）。若提示缺少运行依赖，先执行上面的 `pip install -r requirements.txt`。
+
+> 完整便携包（内置 Python 3.11、ADB / platform-tools、OpenCV、ONNX Runtime、RapidOCR 中文模型、pymobiledevice3、cryptography 等运行库）以 Releases 发布包为准；源码运行需自行准备这些环境。
 
 ## 连接步骤
 
