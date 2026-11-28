@@ -1,0 +1,15 @@
+{
+  "name": "汽水音乐自动脚本",
+  "version": "1.4.0",
+  "edition": "portable",
+  "built_at": "2026-11-26 00:05:08",
+  "python": "3.11.9",
+  "packages": {
+    "pymobiledevice3": "11.63.1",
+    "rapidocr-onnxruntime": "1.4.4",
+    "opencv-python": "5.1.0.95",
+    "numpy": "2.4.6",
+    "onnxruntime": "1.32.0",
+    "cryptography": "50.0.2"
+  }
+}

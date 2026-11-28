@@ -1,0 +1,96 @@
+﻿汽水音乐自动脚本·便携版使用说明
+================================================
+
+【支持的手机】
+  · Android 7.0 以上：USB 调试 + ADB
+  · iPhone iOS 27.0 及以上：USB 免签直连，不装证书、不越狱
+  · iPhone iOS 17.0–26.x：控制台内按向导一键安装 WebDriverAgent（WDA）
+  · iPhone iOS 16 及以下：暂不支持，建议先升级系统
+  · 电脑：Windows 10 / 11 64 位
+
+【包内已经集成，不用另装】
+  Python 3.11、adb / platform-tools、OpenCV、ONNX Runtime、
+  RapidOCR 中文模型、pymobiledevice3（iPhone CoreDevice）、
+  cryptography、VC++ 运行库、驱动助手、启动器和界面资源。
+  iPhone 17–26 的 WDA 签名与运行组件会在首次配置时联网下载并校验。
+
+【第一次使用】
+  1. 把整个 zip 解压到硬盘，不要直接在压缩包里运行。
+  2. 双击「一键启动.bat」。
+  3. 首次启动会检查系统、Python 运行库、adb 和 iPhone 驱动。
+  4. 按向导选择 Android 或 iPhone，查看对应的连接步骤。
+  5. 以后可双击「连接向导.bat」重新打开环境与驱动检查。
+  6. 浏览器会自动打开控制台。
+
+【Android 连接】
+  1. 设置 → 关于手机 → 连续点版本号，开启开发者选项。
+  2. 开发者选项 → USB 调试。
+     小米 / 红米还要打开「USB 调试（安全设置）」。
+  3. 数据线连电脑，手机点「允许 USB 调试」。
+  4. 控制台顶部选 Android → 读取当前设备 → 开始。
+
+【iPhone 连接】
+  1. Windows 需要 Apple 手机驱动（Apple Mobile Device Service）。
+     首次连接 iPhone 时，启动器会提示自动安装；
+     也可以双击 drivers\iPhone\安装iPhone驱动.bat，
+     或自行安装 Apple 官方 iTunes / Apple Devices。
+  2. iPhone 解锁 → 数据线连接 → 点「信任此电脑」并输入锁屏密码。
+  3. 设置 → 隐私与安全性 → 开发者模式 → 打开并重启手机。
+  4. 控制台顶部选 iPhone → 读取 iPhone → 开始。
+  5. 首次点开始会自动准备 Apple 开发者组件，需要联网，可能需要几分钟。
+     不需要证书、不需要签名、不需要越狱；iOS 27.0 及以上走免签直连。
+     iOS 17.0–26.x 会自动弹出兼容向导：
+       ① 打开 Apple ID 登录入口，在 Impactor 窗口完成登录；
+       ② 点「安装 / 续签 WDA」；
+       ③ 点「启动 WDA」，显示已就绪后返回开始任务。
+     免费 Apple ID 签名通常约 7 天有效，到期后在向导中一键续签。
+     Apple ID 密码只在 Impactor 窗口输入，本程序不读取、不保存密码。
+     iOS 16 及以下未纳入当前兼容范围。
+  6. 汽水音乐需要已经安装并登录（Bundle: com.soda.music）。
+
+【iOS 17.0–26.x 手动签名备选】
+  如果 Impactor 登录不稳定，可以使用随包 assets\ios\WDA.ipa：
+  1. 从 https://sideloadly.io/ 安装 Sideloadly。
+  2. iPhone 解锁并连接 USB，点「信任此电脑」。
+  3. 把 assets\ios\WDA.ipa 拖入 Sideloadly。
+  4. 输入一个可正常登录的免费 Apple ID、密码和双重认证验证码，点 Start。
+  5. 设置 → 通用 → VPN 与设备管理 → 信任该开发者。
+  6. 设置 → 隐私与安全性 → 开发者模式 → 开启并重启。
+  7. 回控制台 → iPhone → WDA 配置 → 检查状态 → 启动 WDA。
+  免费签名通常约 7 天有效，到期用同一个 WDA.ipa 在 Sideloadly 重新签名。
+  详细图文：assets\ios\iOS自签安装教程.webp
+
+【界面参数】
+  OCR宽：截图缩放到这个宽度再识别。720 通用；
+         识别不准可调 800，电脑/手机卡顿可调 640。
+  广告极速：默认开启，优先识别跳过按钮并减少无效扫描；
+          遇到个别广告识别不到按钮时可临时关闭，回退完整扫描。
+  WDA地址：默认 http://127.0.0.1:8100，由兼容向导自动配置。
+  Bundle：iOS 应用标识，汽水音乐为 com.soda.music。
+
+【常见问题】
+  · 启动器提示运行库缺失：重新解压完整 zip，不要只复制 bat。
+  · 安卓插着但读不到：换数据线 / USB 口；手机上重新允许调试；
+    设备管理器有黄色感叹号时安装手机厂商 USB 驱动。
+  · iPhone 读不到：确认 Apple 驱动服务已安装、手机已信任电脑、
+    开发者模式已开启。
+  · 提示 iOS 17.0–26.x 需要 WDA：这是 Apple CoreDevice 的系统限制。
+    在控制台打开「旧版 iPhone 兼容通道」，按向导登录、安装、启动。
+  · WDA 提示签名过期：免费签名通常约 7 天，重新点「安装 / 续签 WDA」。
+  · Apple ID 输入：只在打开的 Impactor 登录窗口内输入，程序不接触密码。
+  · 端口被占用：程序会自动换端口，看控制台窗口打印的地址。
+  · 首次 iPhone 准备很慢：Apple 开发者组件需要下载，之后会快很多。
+  · 天数显示 --：广告页没有「第N日免费听」时读不到，开始运行后会自动补。
+
+【数据与隐私】
+  全部在本机运行，不上传日志、截图或账号信息。
+  配置文件：device_profile.json
+  运行状态：vip_state.json / audio_state.json（首次运行自动生成）
+
+【使用许可】
+  仅限个人学习、研究与非商业使用。
+  转载或二次分发必须保留作者标识、项目名称和原仓库链接。
+  完整条款见包内 LICENSE 文件。
+
+作者：zmy531
+GitHub：https://github.com/zmy531/qishui-music-auto

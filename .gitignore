@@ -1,0 +1,34 @@
+# ---- 便携运行库（体积大，源码仓不打包，随 Releases 分发包提供）----
+python/
+platform-tools/
+drivers/
+
+# ---- 运行产物 / 调试输出 ----
+debug_clicks/
+_shots/
+logs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ---- 本机运行状态与私密配置（首次运行自动生成，不入库）----
+vip_state.json
+audio_state.json
+stats_state.json
+device_profile.json
+device_profile.local.json
+*.local.json
+
+# ---- 旧收款码加密备份（禁止公开上传）----
+legacy_payment_backup.zip
+
+# ---- 临时探针脚本 ----
+_probe*.py
+_probe_out.txt
+
+# ---- 系统 / 编辑器杂项 ----
+Thumbs.db
+.DS_Store
+*.log
